@@ -140,16 +140,21 @@ class Meta_Override_Settings
       <ol>
         <li>Featured image &mdash; when <em>Use Featured Image</em> is checked on the post</li>
         <li>Per-post or per-term <em>OG Image</em> field</li>
+        <li>Featured image &mdash; when <em>Use the featured image</em> is ticked for the post&#8217;s type below and the post has one</li>
         <li>Per-post-type fallback &mdash; set below for each enabled post type. Applies to single pages, the Posts page, and post type archives; taxonomy term archives skip this step</li>
         <li>Site-wide <em>Default OG Image</em> &mdash; set below</li>
         <li>Otherwise no <code>og:image</code> tag is emitted</li>
       </ol>
 
       <h4>Titles &amp; descriptions are explicit-only</h4>
-      <p>The <code>meta description</code>, <code>og:title</code>, <code>og:description</code>, <code>twitter:title</code>, and <code>twitter:description</code> tags are emitted <strong>only when set</strong>. If a field is blank, the corresponding tag is omitted entirely. WordPress&#8217;s default <code>&lt;title&gt;</code> still applies unless you override it with <em>Meta Title</em>.</p>
+      <p>The <code>meta description</code>, <code>og:title</code>, <code>og:description</code>, <code>twitter:title</code>, and <code>twitter:description</code> tags are emitted <strong>only when set</strong>. If a field is blank, the corresponding tag is omitted entirely. WordPress&#8217;s default <code>&lt;title&gt;</code> still applies unless you override it with <em>Meta Title</em>. Nothing is filled in from the post&#8217;s title, excerpt, or content.</p>
+      <p>To avoid typing a description twice, tick <em>Same as Meta Description</em> under a post&#8217;s or term&#8217;s <em>OG Description</em>: <code>og:description</code> then copies the meta description you entered.</p>
+
+      <h4>Image alt text</h4>
+      <p>When the shared image is a Media Library image with alt text, it is emitted as <code>og:image:alt</code> and <code>twitter:image:alt</code>. Images entered only as a URL, or with no alt text, get no alt tag.</p>
 
       <h4>Twitter cascade</h4>
-      <p>When the <em>Same as OG&hellip;</em> checkbox is on, the Twitter tag mirrors the resolved OG tag. If the corresponding OG tag is blank, the Twitter tag is skipped too. The home page and post type archive sections below have no separate Twitter fields &mdash; they always mirror their OG values.</p>
+      <p>When the <em>Same as OG&hellip;</em> checkbox is on, the Twitter tag mirrors the resolved OG tag. If the corresponding OG tag is blank, the Twitter tag is skipped too. The home page and post type archive sections below have no separate Twitter fields &mdash; they always mirror their OG values. For a post type with <em>Use the featured image</em> ticked, a post with no Twitter image of its own also uses the resolved OG image for <code>twitter:image</code>.</p>
 
       <h4>og:type</h4>
       <p>Flat post types (such as <em>post</em>) emit <code>og:type=article</code> along with <code>article:published_time</code> and <code>article:modified_time</code>. Hierarchical types (such as <em>page</em>), the home page, the front page, and all archives emit <code>og:type=website</code> with no date tags.</p>
@@ -183,8 +188,11 @@ class Meta_Override_Settings
         <dt><strong>Twitter / X Site Handle</strong></dt>
         <dd>Emitted as <code>&lt;meta name="twitter:site"&gt;</code> on every page where Meta Override runs. Leading <code>@</code> is normalized automatically.</dd>
 
-        <dt><strong>Per-post-type OG image fallback</strong></dt>
-        <dd>When set, takes precedence over the site-wide default for posts of that type. Per-post values still win over both.</dd>
+        <dt><strong>Per-post-type OG image</strong></dt>
+        <dd>A fallback image, when set, takes precedence over the site-wide default for posts of that type. Per-post values still win over both.</dd>
+
+        <dt><strong>Use the featured image</strong> (per post type)</dt>
+        <dd>Off by default. When ticked, a post of that type with no OG image of its own shares its featured image, ahead of the fallback images; the Twitter image follows unless the post sets one. An OG image chosen on the post still wins. Posts without a featured image fall through to the fallbacks as before.</dd>
 
         <dt><strong>Post type archive overrides</strong></dt>
         <dd>For enabled post types registered with an archive. These pages have no post behind them, so their values live here. Unticking the post type silences its archive and hides this row; the saved values are kept and come back when the type is re-ticked.</dd>
@@ -326,6 +334,11 @@ class Meta_Override_Settings
     $site_id = $settings[Meta_Override_Constants::SETTING_OG_IMAGE_ID];
     $twitter_site = $settings[Meta_Override_Constants::SETTING_TWITTER_SITE];
     $by_type = $settings[Meta_Override_Constants::SETTING_OG_IMAGE_BY_POST_TYPE];
+    $featured_types = $settings[Meta_Override_Constants::SETTING_FEATURED_IMAGE_POST_TYPES];
+    if (!is_array($featured_types)) {
+      $featured_types = array();
+    }
+    $featured_name = $option . '[' . Meta_Override_Constants::SETTING_FEATURED_IMAGE_POST_TYPES . '][]';
 ?>
     <div class="wrap meta-override-settings">
       <h1><?php echo esc_html(get_admin_page_title()); ?></h1>
@@ -504,8 +517,18 @@ class Meta_Override_Settings
 
         <?php if (!empty($effective_post_types)) : ?>
           <div class="mo-group">
-            <h2><?php esc_html_e('Per-post-type OG image fallback', 'meta-override'); ?></h2>
-            <p class="description"><?php esc_html_e('When set, this overrides the site-wide default for posts of the matching type.', 'meta-override'); ?></p>
+            <h2><?php esc_html_e('Per-post-type OG image', 'meta-override'); ?></h2>
+            <p class="description"><?php esc_html_e('A fallback image here overrides the site-wide default for posts of the matching type. Tick "Use the featured image" to share each post\'s featured image when the post has no OG image of its own; the fallback image is then only used for posts without a featured image.', 'meta-override'); ?></p>
+
+            <?php // Sentinel: guarantees the key is posted even when nothing is ticked. ?>
+            <input type="hidden" name="<?php echo esc_attr($featured_name); ?>" value="">
+
+            <?php
+            // Rows only exist for enabled types; carry the choice for the
+            // others so unticking a content type doesn't forget it.
+            foreach (array_diff($featured_types, $effective_post_types) as $kept) : ?>
+              <input type="hidden" name="<?php echo esc_attr($featured_name); ?>" value="<?php echo esc_attr($kept); ?>">
+            <?php endforeach; ?>
 
             <?php foreach ($effective_post_types as $post_type_slug) :
               $pt_object = get_post_type_object($post_type_slug);
@@ -536,6 +559,14 @@ class Meta_Override_Settings
                     value="<?php echo esc_attr($pt_id); ?>">
                   <button type="button" id="<?php echo esc_attr($field_button); ?>" class="button mo-image-picker-button"><?php esc_html_e('Choose Image', 'meta-override'); ?></button>
                 </div>
+                <label class="mo-checkbox">
+                  <input
+                    type="checkbox"
+                    name="<?php echo esc_attr($featured_name); ?>"
+                    value="<?php echo esc_attr($post_type_slug); ?>"
+                    <?php checked(in_array($post_type_slug, $featured_types, true)); ?>>
+                  <span><?php esc_html_e('Use the featured image', 'meta-override'); ?></span>
+                </label>
               </div>
             <?php endforeach; ?>
           </div>
@@ -763,6 +794,13 @@ class Meta_Override_Settings
     }
     $clean[Meta_Override_Constants::SETTING_OG_IMAGE_BY_POST_TYPE] = $by_type;
 
+    // --- Featured image as the default share image, per post type ---------
+    // A plain slug list with a sentinel, like the content types. The form
+    // re-posts stored slugs for types it doesn't render a row for, so a save
+    // never drops the choice for a currently unticked type.
+    $clean[Meta_Override_Constants::SETTING_FEATURED_IMAGE_POST_TYPES] =
+      self::sanitize_slug_list($source[Meta_Override_Constants::SETTING_FEATURED_IMAGE_POST_TYPES]);
+
     // --- Post type archive overrides ---------------------------------------
     $archive_meta = array();
     if (isset($previous[Meta_Override_Constants::SETTING_ARCHIVE_META]) && is_array($previous[Meta_Override_Constants::SETTING_ARCHIVE_META])) {
@@ -883,6 +921,7 @@ class Meta_Override_Settings
       Meta_Override_Constants::SETTING_OG_IMAGE_URL => '',
       Meta_Override_Constants::SETTING_OG_IMAGE_ID => '',
       Meta_Override_Constants::SETTING_OG_IMAGE_BY_POST_TYPE => array(),
+      Meta_Override_Constants::SETTING_FEATURED_IMAGE_POST_TYPES => array(),
       Meta_Override_Constants::SETTING_TWITTER_SITE => '',
     );
   }
@@ -1034,6 +1073,25 @@ class Meta_Override_Settings
     }
 
     return array('url' => '', 'id' => '');
+  }
+
+  /**
+   * Whether a post type uses the featured image as its default share image
+   *
+   * @param string $post_type
+   * @return bool
+   * @since 2.1.0
+   */
+  public static function featured_image_is_default($post_type)
+  {
+    if (!$post_type) {
+      return false;
+    }
+
+    $settings = self::get_all();
+    $types = $settings[Meta_Override_Constants::SETTING_FEATURED_IMAGE_POST_TYPES];
+
+    return is_array($types) && in_array($post_type, $types, true);
   }
 
   /**

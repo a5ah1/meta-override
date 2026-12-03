@@ -111,7 +111,7 @@ A WordPress plugin that allows you to override meta tags, Open Graph data, Twitt
 
 #### Open Graph (Facebook)
 - **OG Title**: Title when shared on Facebook/social media
-- **OG Description**: Description when shared on Facebook/social media
+- **OG Description**: Description when shared on Facebook/social media (or check "Same as Meta Description")
 - **OG Image**: Featured image for social media shares (use "Choose Image" button)
 
 #### Twitter/X
@@ -229,12 +229,18 @@ Flat post types (such as `post`) emit `og:type=article`, along with `article:pub
 ### OG Image (cascading)
 1. Featured image — when "Use Featured Image" is checked on the post
 2. Per-post or per-term `_mo_og_image`
-3. Per-post-type fallback (Settings → Meta Override) — applies to singles, the Posts page, and post type archives; term archives skip this step
-4. Site-wide fallback (Settings → Meta Override)
-5. Otherwise: no `og:image` tag
+3. Featured image — when "Use the featured image" is ticked for the post type (Settings → Meta Override) and the post has one
+4. Per-post-type fallback (Settings → Meta Override) — applies to singles, the Posts page, and post type archives; term archives skip this step
+5. Site-wide fallback (Settings → Meta Override)
+6. Otherwise: no `og:image` tag
+
+When the resolved image is a Media Library image with alt text, it is also emitted as `og:image:alt` (and `twitter:image:alt` alongside `twitter:image`).
 
 ### Twitter sync behavior
-When "Same as OG…" is checked on the post, the Twitter tag mirrors the resolved OG tag. If the corresponding OG tag has no value, the Twitter tag is skipped too.
+When "Same as OG…" is checked on the post, the Twitter tag mirrors the resolved OG tag. If the corresponding OG tag has no value, the Twitter tag is skipped too. For post types with "Use the featured image" ticked, a post with no Twitter image of its own uses the resolved OG image for `twitter:image`.
+
+### OG description sync
+When "Same as Meta Description" is checked, `og:description` copies the meta description you entered. Nothing is derived from the post excerpt or content.
 
 ## Database Storage
 
@@ -253,6 +259,7 @@ Post values live in `postmeta` and term values in `termmeta`, both with the `_mo
 - `_mo_twitter_title_same_as_og`
 - `_mo_twitter_description_same_as_og`
 - `_mo_twitter_image_same_as_og`
+- `_mo_og_description_same_as_meta`
 
 ## Uninstall
 
@@ -282,7 +289,7 @@ Meta Override outputs its tags with high priority. If you're using another SEO p
 
 ### What if I don't fill in all the fields?
 
-Most tags (meta description, OG/Twitter title and description) are omitted when no value is set — Meta Override does not synthesize defaults. The OG image is the one exception: it cascades from the post field → per-post-type fallback → site-wide fallback. Configure the fallbacks at *Settings → Meta Override*.
+Most tags (meta description, OG/Twitter title and description) are omitted when no value is set — Meta Override does not synthesize defaults. The OG image is the one exception: it cascades from the post field → the featured image (if enabled for the post type) → per-post-type fallback → site-wide fallback. Configure the fallbacks at *Settings → Meta Override*.
 
 ### Can I use this for taxonomy archives?
 

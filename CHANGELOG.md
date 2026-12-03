@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.0] - 2026-12-03
+
+### Added
+- **Featured image as the default share image, per post type** — a *Use the featured image* checkbox for each enabled post type under *Settings → Meta Override*. When ticked, a post of that type with no OG image of its own shares its featured image, ahead of the per-post-type and site-wide fallbacks. An OG image chosen on the post still wins, and the per-post *Use Featured Image* checkbox works as before. Off by default, so existing sites are unchanged until they opt in
+- For post types with that setting ticked, `twitter:image` follows the resolved OG image when the post has no Twitter image of its own, rather than being omitted
+- **`og:image:alt` and `twitter:image:alt`** — emitted from the shared image's Media Library alt text when the image has an attachment ID and non-empty alt text. Images entered only as a URL get no alt tag
+- **"Same as Meta Description"** checkbox under *OG Description* on posts and terms — `og:description` copies the meta description you entered, so it doesn't have to be typed twice. Twitter's *Same as OG Description* chains through it. Stored as `_mo_og_description_same_as_meta`
+- `Meta_Override_Helper::get_image_alt()`, `Meta_Override_Settings::featured_image_is_default()`
+
+### Changed
+- Sites whose OG images (including the fallback images) have alt text in the Media Library will start emitting `og:image:alt`, and `twitter:image:alt` where a Twitter image is emitted
+- The settings section *Per-post-type OG image fallback* is renamed *Per-post-type OG image*
+
 ## [2.0.0] - 2026-08-12
 
 ### Added

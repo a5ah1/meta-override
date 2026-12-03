@@ -367,12 +367,22 @@ class Meta_Override_Public
       echo '<meta property="og:title" content="' . esc_attr($og_title) . '">' . "\n";
     }
 
-    $og_description = $meta_data[Meta_Override_Constants::FIELD_OG_DESCRIPTION];
+    // "Same as meta description" copies a value the user typed — the same
+    // cascade as the Twitter "Same as OG" boxes, not a synthesized default.
+    $og_description = ($meta_data[Meta_Override_Constants::FIELD_OG_DESCRIPTION_SYNC] === 'on')
+      ? $description
+      : $meta_data[Meta_Override_Constants::FIELD_OG_DESCRIPTION];
     if (!empty($og_description)) {
       echo '<meta property="og:description" content="' . esc_attr($og_description) . '">' . "\n";
     }
 
-    // Resolve OG image: featured (if opted-in) → per-object → per-post-type fallback → site-wide fallback
+    // Whether this post type shares the featured image by default. Only
+    // post-backed contexts have a featured image to offer.
+    $featured_default = $post_id && Meta_Override_Settings::featured_image_is_default($context['post_type']);
+
+    // Resolve OG image: featured (if ticked on the post) → per-object →
+    // featured (if the post type defaults to it) → per-post-type fallback →
+    // site-wide fallback
     $og_image_url = '';
     $og_image_id = '';
     if ($post_id && $meta_data[Meta_Override_Constants::FIELD_OG_IMAGE_USE_FEATURED] === 'on' && has_post_thumbnail($post_id)) {
@@ -381,6 +391,9 @@ class Meta_Override_Public
     } elseif (!empty($meta_data[Meta_Override_Constants::FIELD_OG_IMAGE])) {
       $og_image_url = $meta_data[Meta_Override_Constants::FIELD_OG_IMAGE];
       $og_image_id = $meta_data[Meta_Override_Constants::FIELD_OG_IMAGE_ID];
+    } elseif ($featured_default && has_post_thumbnail($post_id)) {
+      $og_image_id = get_post_thumbnail_id($post_id);
+      $og_image_url = get_the_post_thumbnail_url($post_id, 'full');
     } else {
       $fallback = Meta_Override_Settings::get_og_image_fallback($context['fallback_post_type']);
       $og_image_url = $fallback['url'];
@@ -395,6 +408,11 @@ class Meta_Override_Public
         if ($image_dimensions) {
           echo '<meta property="og:image:width" content="' . esc_attr($image_dimensions['width']) . '">' . "\n";
           echo '<meta property="og:image:height" content="' . esc_attr($image_dimensions['height']) . '">' . "\n";
+        }
+
+        $og_image_alt = Meta_Override_Helper::get_image_alt($og_image_id);
+        if ($og_image_alt !== '') {
+          echo '<meta property="og:image:alt" content="' . esc_attr($og_image_alt) . '">' . "\n";
         }
       }
     }
@@ -428,15 +446,31 @@ class Meta_Override_Public
       echo '<meta name="twitter:description" content="' . esc_attr($twitter_description) . '">' . "\n";
     }
 
+    // A post type that defaults to the featured image is asking for one share
+    // image everywhere, so a post with no Twitter image of its own follows
+    // the resolved OG image rather than leaving twitter:image out.
     $twitter_image = '';
+    $twitter_image_id = '';
     if ($meta_data[Meta_Override_Constants::FIELD_TWITTER_IMAGE_SYNC] === 'on' && !empty($og_image_url)) {
       $twitter_image = $og_image_url;
+      $twitter_image_id = $og_image_id;
     } elseif (!empty($meta_data[Meta_Override_Constants::FIELD_TWITTER_IMAGE])) {
       $twitter_image = $meta_data[Meta_Override_Constants::FIELD_TWITTER_IMAGE];
+      $twitter_image_id = $meta_data[Meta_Override_Constants::FIELD_TWITTER_IMAGE_ID];
+    } elseif ($featured_default && $meta_data[Meta_Override_Constants::FIELD_TWITTER_IMAGE_SYNC] !== 'on') {
+      $twitter_image = $og_image_url;
+      $twitter_image_id = $og_image_id;
     }
 
     if (!empty($twitter_image)) {
       echo '<meta name="twitter:image" content="' . esc_url($twitter_image) . '">' . "\n";
+
+      if (!empty($twitter_image_id)) {
+        $twitter_image_alt = Meta_Override_Helper::get_image_alt($twitter_image_id);
+        if ($twitter_image_alt !== '') {
+          echo '<meta name="twitter:image:alt" content="' . esc_attr($twitter_image_alt) . '">' . "\n";
+        }
+      }
     }
 
     // Date meta tags only where the context is genuinely article-like.

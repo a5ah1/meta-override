@@ -137,6 +137,27 @@ class Meta_Override_Helper
   }
 
   /**
+   * Get an image attachment's alt text
+   *
+   * This is the alt text the user entered for the image being shared, so
+   * emitting it is not synthesis. Empty when there is none.
+   *
+   * @param int $image_id The attachment ID
+   * @return string Plain-text alt, or ''
+   * @since 2.1.0
+   */
+  public static function get_image_alt($image_id)
+  {
+    if (!$image_id || !is_numeric($image_id) || !wp_attachment_is_image((int) $image_id)) {
+      return '';
+    }
+
+    $alt = get_post_meta((int) $image_id, '_wp_attachment_image_alt', true);
+
+    return is_string($alt) ? trim(wp_strip_all_tags($alt)) : '';
+  }
+
+  /**
    * Clear meta cache for a specific object or all objects
    *
    * @param int|null $object_id   Optional object ID. If null, clears all cache.

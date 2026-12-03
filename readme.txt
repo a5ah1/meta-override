@@ -2,9 +2,9 @@
 Contributors: a5ah1
 Tags: meta tags, open graph, twitter cards, schema, seo
 Requires at least: 5.0
-Tested up to: 7.0.4
+Tested up to: 7.1.4
 Requires PHP: 7.0
-Stable tag: 2.0.0
+Stable tag: 2.1.0
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -65,8 +65,10 @@ Meta Override provides several filters for extensibility:
 Meta Override emits tags only when an explicit value is available, with one exception:
 
 * Meta Description, OG Title, OG Description, Twitter Title, Twitter Description: emitted only when set on the post, term, or context (home page / post type archive settings). If blank, the tag is omitted.
-* Open Graph Image (cascades): "Use Featured Image" on the post → per-post or per-term OG Image field → per-post-type fallback (applies to posts and the Posts page) → site-wide fallback → omit.
-* Twitter title/description/image with the "Same as OG…" checkbox: mirrors the resolved OG value, or is omitted if the OG value is blank. Home page and post type archive values always mirror their OG values.
+* Open Graph Image (cascades): "Use Featured Image" on the post → per-post or per-term OG Image field → the featured image, if "Use the featured image" is ticked for the post type → per-post-type fallback (applies to posts and the Posts page) → site-wide fallback → omit.
+* OG Description with "Same as Meta Description" ticked: copies the meta description you entered.
+* Twitter title/description/image with the "Same as OG…" checkbox: mirrors the resolved OG value, or is omitted if the OG value is blank. Home page and post type archive values always mirror their OG values, and so does the Twitter image for post types with "Use the featured image" ticked, unless the post sets its own.
+* og:image:alt / twitter:image:alt: the shared image's Media Library alt text, when it has one.
 * og:type: flat post types emit `article` with `article:published_time` / `article:modified_time`; hierarchical types, the home page, the front page, and all archives emit `website` with no date tags.
 
 == Installation ==
@@ -116,6 +118,12 @@ When you delete the plugin through WordPress admin, all of its post meta and ter
 
 == Changelog ==
 
+= 2.1.0 =
+* Added: per-post-type option to use the featured image as the default share image when a post has no OG image of its own (off by default)
+* Added: og:image:alt and twitter:image:alt from the image's Media Library alt text
+* Added: "Same as Meta Description" checkbox for OG Description on posts and terms
+* Changed: images with alt text in the Media Library now emit og:image:alt — this can add a tag to existing output
+
 = 2.0.0 =
 * Added: choose which post types Meta Override applies to, from the settings page. All public post types are enabled by default, matching what previous versions emitted for
 * Added: Meta Override fields on taxonomy term screens
@@ -164,6 +172,9 @@ When you delete the plugin through WordPress admin, all of its post meta and ter
 * Schema.org JSON-LD output
 
 == Upgrade Notice ==
+
+= 2.1.0 =
+Adds an opt-in per-post-type setting to share the featured image by default, a "Same as Meta Description" option for OG descriptions, and image alt tags. Nothing changes until you opt in, except that shared images with Media Library alt text now also emit og:image:alt.
 
 = 2.0.0 =
 Adds custom post type, taxonomy, and archive support. All public post types are enabled by default, matching previous front-end behaviour, and saved values carry over unchanged. Pages now emit og:type=website rather than article, attachment pages no longer emit tags, and article timestamps are now true UTC — correctness fixes that change live output.
@@ -238,6 +249,7 @@ Per-post and per-term values are stored as post meta and term meta with the `_mo
 * `_mo_twitter_title_same_as_og`
 * `_mo_twitter_description_same_as_og`
 * `_mo_twitter_image_same_as_og`
+* `_mo_og_description_same_as_meta`
 
 Site-wide fallbacks, the content type and taxonomy selection, home page values, and post type archive overrides live in a single `meta_override_settings` option. Uninstalling removes all of the above.
 

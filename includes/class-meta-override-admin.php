@@ -214,6 +214,10 @@ class Meta_Override_Admin
           <div class="mo-section">
             <label for="og_description">OG Description</label>
             <textarea id="og_description" name="<?php echo Meta_Override_Constants::FIELD_OG_DESCRIPTION; ?>" rows="3" class="mo-input"><?php echo esc_textarea($meta_data[Meta_Override_Constants::FIELD_OG_DESCRIPTION]); ?></textarea>
+            <label class="mo-checkbox">
+              <input type="checkbox" id="og_description_same_as_meta" name="<?php echo Meta_Override_Constants::FIELD_OG_DESCRIPTION_SYNC; ?>" <?php checked($meta_data[Meta_Override_Constants::FIELD_OG_DESCRIPTION_SYNC], 'on'); ?>>
+              Same as Meta Description
+            </label>
           </div>
           <div class="mo-section mo-image-section">
             <label for="og_image">OG Image</label>
@@ -226,6 +230,9 @@ class Meta_Override_Admin
               <input type="checkbox" id="og_image_use_featured" name="<?php echo Meta_Override_Constants::FIELD_OG_IMAGE_USE_FEATURED; ?>" <?php checked($meta_data[Meta_Override_Constants::FIELD_OG_IMAGE_USE_FEATURED], 'on'); ?>>
               Use Featured Image
             </label>
+            <?php if (Meta_Override_Settings::featured_image_is_default($post->post_type)) : ?>
+              <p class="description">This post type shares the featured image when no OG image is set here, and the Twitter image follows the OG image unless you set one.</p>
+            <?php endif; ?>
             <?php if (!has_post_thumbnail($post->ID)) : ?>
               <span class="mo-notice">No featured image is set for this post.</span>
             <?php endif; ?>
@@ -301,6 +308,10 @@ class Meta_Override_Admin
       <div class="form-field">
         <label for="og_description"><?php esc_html_e('OG Description', 'meta-override'); ?></label>
         <textarea id="og_description" name="<?php echo esc_attr(Meta_Override_Constants::FIELD_OG_DESCRIPTION); ?>" rows="3"></textarea>
+        <label class="mo-checkbox">
+          <input type="checkbox" id="og_description_same_as_meta" name="<?php echo esc_attr(Meta_Override_Constants::FIELD_OG_DESCRIPTION_SYNC); ?>">
+          <?php esc_html_e('Same as Meta Description', 'meta-override'); ?>
+        </label>
       </div>
       <div class="form-field mo-image-section">
         <label for="og_image"><?php esc_html_e('OG Image', 'meta-override'); ?></label>
@@ -355,7 +366,13 @@ class Meta_Override_Admin
     </tr>
     <tr class="form-field">
       <th scope="row"><label for="og_description"><?php esc_html_e('OG Description', 'meta-override'); ?></label></th>
-      <td><textarea id="og_description" name="<?php echo esc_attr(Meta_Override_Constants::FIELD_OG_DESCRIPTION); ?>" rows="3"><?php echo esc_textarea($meta_data[Meta_Override_Constants::FIELD_OG_DESCRIPTION]); ?></textarea></td>
+      <td>
+        <textarea id="og_description" name="<?php echo esc_attr(Meta_Override_Constants::FIELD_OG_DESCRIPTION); ?>" rows="3"><?php echo esc_textarea($meta_data[Meta_Override_Constants::FIELD_OG_DESCRIPTION]); ?></textarea>
+        <label class="mo-checkbox">
+          <input type="checkbox" id="og_description_same_as_meta" name="<?php echo esc_attr(Meta_Override_Constants::FIELD_OG_DESCRIPTION_SYNC); ?>" <?php checked($meta_data[Meta_Override_Constants::FIELD_OG_DESCRIPTION_SYNC], 'on'); ?>>
+          <?php esc_html_e('Same as Meta Description', 'meta-override'); ?>
+        </label>
+      </td>
     </tr>
     <tr class="form-field mo-image-section">
       <th scope="row"><label for="og_image"><?php esc_html_e('OG Image', 'meta-override'); ?></label></th>

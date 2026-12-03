@@ -84,6 +84,19 @@
       $ogImage.trigger('change');
     }
 
+    function toggleOgDescription() {
+      var sameAsMeta = $('#og_description_same_as_meta').is(':checked');
+      var $ogDescription = $('#og_description');
+
+      $ogDescription.prop('disabled', sameAsMeta);
+      if (sameAsMeta) {
+        $ogDescription.val($('#meta_description').val());
+      }
+
+      // Cascade on to "Twitter: Same as OG Description"
+      toggleTwitterFields();
+    }
+
     function toggleTwitterFields() {
       var titleSameAsOg = $('#twitter_title_same_as_og').is(':checked');
       var descriptionSameAsOg = $('#twitter_description_same_as_og').is(':checked');
@@ -107,6 +120,12 @@
     }
 
     $('#og_image_use_featured').change(toggleOgImageFeatured);
+    $('#og_description_same_as_meta').change(toggleOgDescription);
+    $('#meta_description').on('input', function () {
+      if ($('#og_description_same_as_meta').is(':checked')) {
+        toggleOgDescription();
+      }
+    });
     $('#twitter_title_same_as_og, #twitter_description_same_as_og, #twitter_image_same_as_og').change(toggleTwitterFields);
     $('#og_title, #og_description').on('input', toggleTwitterFields);
     $('#og_image').on('input change', toggleTwitterFields);
@@ -136,12 +155,12 @@
         return;
       }
       $('#og_image_id, #twitter_image_id', $form).val('');
-      $('#twitter_title_same_as_og, #twitter_description_same_as_og, #twitter_image_same_as_og', $form).prop('checked', false);
-      toggleTwitterFields();
+      $('#og_description_same_as_meta, #twitter_title_same_as_og, #twitter_description_same_as_og, #twitter_image_same_as_og', $form).prop('checked', false);
+      toggleOgDescription();
     });
 
     toggleOgImageFeatured();
-    toggleTwitterFields();
+    toggleOgDescription();
   });
 
 })(jQuery);

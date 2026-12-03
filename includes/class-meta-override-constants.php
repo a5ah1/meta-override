@@ -48,6 +48,13 @@ class Meta_Override_Constants
   const SETTING_ARCHIVE_META = 'archive_meta';
 
   /**
+   * Settings keys added in 2.1.0
+   *
+   * @since 2.1.0
+   */
+  const SETTING_FEATURED_IMAGE_POST_TYPES = 'og_image_featured_post_types';
+
+  /**
    * Field name constants
    */
   const FIELD_META_TITLE = 'meta_title';
@@ -64,6 +71,7 @@ class Meta_Override_Constants
   const FIELD_TWITTER_TITLE_SYNC = 'twitter_title_same_as_og';
   const FIELD_TWITTER_DESCRIPTION_SYNC = 'twitter_description_same_as_og';
   const FIELD_TWITTER_IMAGE_SYNC = 'twitter_image_same_as_og';
+  const FIELD_OG_DESCRIPTION_SYNC = 'og_description_same_as_meta';
 
   /**
    * Get all field names
@@ -87,7 +95,8 @@ class Meta_Override_Constants
       self::FIELD_TWITTER_IMAGE_ID,
       self::FIELD_TWITTER_TITLE_SYNC,
       self::FIELD_TWITTER_DESCRIPTION_SYNC,
-      self::FIELD_TWITTER_IMAGE_SYNC
+      self::FIELD_TWITTER_IMAGE_SYNC,
+      self::FIELD_OG_DESCRIPTION_SYNC
     );
   }
 
@@ -168,7 +177,8 @@ class Meta_Override_Constants
       self::FIELD_OG_IMAGE_USE_FEATURED,
       self::FIELD_TWITTER_TITLE_SYNC,
       self::FIELD_TWITTER_DESCRIPTION_SYNC,
-      self::FIELD_TWITTER_IMAGE_SYNC
+      self::FIELD_TWITTER_IMAGE_SYNC,
+      self::FIELD_OG_DESCRIPTION_SYNC
     );
   }
 
